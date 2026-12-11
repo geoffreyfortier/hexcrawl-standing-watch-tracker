@@ -6,6 +6,8 @@ Works either as a **static offline/browser-saved app** (via `localStorage` and J
 
 ---
 
+<img src="Hexcrawl%20Standing%20Watch%20Tracker.png" alt="Travel watch action icon" width="600px" />
+
 ## Features
 
 - **6-Shift Daily Watch Grid:** Assign actions across six 4-hour watches per day via click-to-pick popover or right-click cycling.
