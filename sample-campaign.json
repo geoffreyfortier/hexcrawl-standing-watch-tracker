@@ -1,0 +1,68 @@
+{
+  "partyPoolRations": 20,
+  "activeDate": "2026-01-20",
+  "roster": [
+    {
+      "id": "c1",
+      "name": "PC 1",
+      "role": "PC",
+      "class": "Fighter",
+      "species": "Human",
+      "level": 3,
+      "portrait": "",
+      "rations": 7
+    },
+    {
+      "id": "c2",
+      "name": "PC 2",
+      "role": "PC",
+      "class": "Rogue",
+      "species": "Elf",
+      "level": 3,
+      "portrait": "",
+      "rations": 7
+    },
+    {
+      "id": "c3",
+      "name": "PC 3",
+      "role": "PC",
+      "class": "Cleric",
+      "species": "Dwarf",
+      "level": 3,
+      "portrait": "",
+      "rations": 7
+    },
+    {
+      "id": "c4",
+      "name": "PC 4",
+      "role": "PC",
+      "class": "Wizard",
+      "species": "Gnome",
+      "level": 3,
+      "portrait": "",
+      "rations": 7
+    },
+    {
+      "id": "c5",
+      "name": "NPC 1",
+      "role": "NPC",
+      "class": "Guide",
+      "species": "Halfling",
+      "level": 2,
+      "portrait": "",
+      "rations": 0
+    }
+  ],
+  "days": {
+    "2026-01-20": {
+      "notes": "Clear skies. Marching north along the old river road.",
+      "shifts": {
+        "c1": ["Sentinel", "Rest", "Travel", "Travel", "Forager", "Rest"],
+        "c2": ["Scout", "Rest", "Travel", "Travel", "Rest", "Sentinel"],
+        "c3": ["Rest", "Sentinel", "Travel", "Travel", "TendPack", "Rest"],
+        "c4": ["Rest", "Navigator", "Travel", "Travel", "Rest", "Sentinel"],
+        "c5": ["Rest", "Forager", "Travel", "Travel", "Track", "Rest"]
+      }
+    }
+  }
+}

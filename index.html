@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hexcrawl Standing Watch Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=1" />
+</head>
+<body>
+
+  <!-- Top Utility Bar (Outside the Parchment Scroll) -->
+  <header class="toolbar">
+    <div class="toolbar-group">
+      <button id="btnAddMember" class="btn btn-primary">+ Add PC / NPC</button>
+      <button id="btnCopyPrevDay" class="btn" title="Copy shifts from the previous recorded day">Copy Prior Day</button>
+      <button id="btnConsumeRations" class="btn btn-warn" title="Deduct 1 ration from every member (pulls from Party Pool if personal is 0)">Consume Day's Rations (-1)</button>
+    </div>
+    <div class="toolbar-group">
+      <button id="btnHelp" class="btn btn-small" title="View usage instructions">? Help</button>
+      <button id="btnSetToken" class="btn btn-small" title="Set or clear the campaign edit token">🔑 Edit Token</button>
+      <span id="saveStatus" class="status-badge">Loaded</span>
+      <button id="btnExportJson" class="btn" title="Download backup JSON">Export JSON</button>
+      <label class="btn" title="Restore from JSON file">
+        Import JSON
+        <input type="file" id="importJsonInput" accept=".json" hidden />
+      </label>
+    </div>
+  </header>
+
+  <!-- Main Parchment Scroll Board -->
+  <main class="scroll-wrapper">
+    <div class="parchment-board">
+      
+      <!-- Section 1 Header -->
+      <div class="section-banner">
+        <span class="banner-line"></span>
+        <h1>Active Party Members</h1>
+        <span class="banner-line"></span>
+      </div>
+
+      <div class="roster-scroll-bar">
+        <span id="rosterCountBadge" class="roster-count-badge">Roster: 0</span>
+        <div class="scroll-jump-group">
+          <button type="button" id="btnScrollLeft" class="btn btn-small" title="Scroll party columns left">◀ Left</button>
+          <button type="button" id="btnScrollRight" class="btn btn-small" title="Scroll party columns right">Right ▶</button>
+        </div>
+      </div>
+      
+      <!-- Dynamic Grid Container (Holds Date/Shift Gutter + Character Columns) -->
+      <div class="tracker-scroll-area">
+        <div id="trackerGrid" class="tracker-grid">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </div>
+
+      <!-- Daily Notes & Party Ration Pool Footer -->
+      <footer class="board-footer">
+        <div class="party-pool-box">
+          <span class="pool-label">Party Supply Pool (Rations):</span>
+          <div class="stepper">
+            <button type="button" id="btnPoolDec" aria-label="Decrease party rations">−</button>
+            <span id="partyPoolCount" class="pool-value">0</span>
+            <button type="button" id="btnPoolInc" aria-label="Increase party rations">+</button>
+          </div>
+          <button type="button" id="btnDistributeOne" class="btn btn-small" title="Give 1 ration from Party Pool to each member">Deal 1 Each</button>
+        </div>
+
+        <div class="day-notes-box">
+          <label for="dayNotes">Day Log / Hex Notes:</label>
+          <input type="text" id="dayNotes" placeholder="Weather, hex coordinates, encounters, forage yield..." />
+        </div>
+      </footer>
+
+    </div>
+  </main>
+
+  <!-- Popover Picker for Quick Shift Selection -->
+  <div id="actionPicker" class="action-picker hidden" role="dialog" aria-label="Choose Watch Action">
+    <div id="actionPickerOptions" class="picker-grid"></div>
+  </div>
+
+  <!-- Character Add / Edit Modal -->
+  <div id="memberModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalTitle">Edit Party Member</h2>
+        <button type="button" id="btnCloseModal" class="icon-close">&times;</button>
+      </div>
+      <form id="memberForm">
+        <input type="hidden" id="memberId" />
+        
+        <div class="form-row two-col">
+          <label>
+            Name
+            <input type="text" id="memberName" required placeholder="e.g., PC 1" />
+          </label>
+          <label>
+            Role
+            <select id="memberRole">
+              <option value="PC">PC (Player Character)</option>
+              <option value="NPC">NPC / Hireling</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-row three-col">
+          <label>
+            Class
+            <input type="text" id="memberClass" placeholder="e.g., Ranger" />
+          </label>
+          <label>
+            Species
+            <input type="text" id="memberSpecies" placeholder="e.g., Human" />
+          </label>
+          <label>
+            Level
+            <input type="number" id="memberLevel" min="1" max="30" value="1" />
+          </label>
+        </div>
+
+        <div class="form-row two-col">
+          <label>
+            Personal Rations
+            <input type="number" id="memberRations" min="0" max="999" value="7" />
+          </label>
+          <label>
+            Portrait Image (Upload)
+            <input type="file" id="memberPortraitFile" accept="image/*" />
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label>
+            Or Portrait Path / URL (leave blank for default monogram token)
+            <input type="text" id="memberPortraitPath" placeholder="img/tokens/pc1.png" />
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <div class="order-controls">
+            <button type="button" id="btnMoveLeft" class="btn btn-small">◀ Move Left</button>
+            <button type="button" id="btnMoveRight" class="btn btn-small">Move Right ▶</button>
+            <button type="button" id="btnDeleteMember" class="btn btn-danger btn-small">Remove</button>
+          </div>
+          <button type="submit" class="btn btn-primary">Save Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quick Help / Instructions Modal -->
+  <div id="helpModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2>Standing Watch Tracker — Quick Guide</h2>
+        <button type="button" id="btnCloseHelp" class="icon-close">&times;</button>
+      </div>
+      <div class="help-content">
+        <ul>
+          <li><strong>Assign Watch Actions:</strong> Click any shift tile to open the action grid, or right-click a tile to cycle directly to the next action.</li>
+          <li><strong>Rest Warning (⚠):</strong> Any party member with fewer than 2 <em>Rest</em> shifts in a 24-hour day displays a warning icon next to their name.</li>
+          <li><strong>Edit Roster &amp; Portraits:</strong> Click any character's portrait or name header to edit stats, reorder columns, upload a custom token image, or remove them. Leave the portrait blank to use the auto-generated monogram token.</li>
+          <li><strong>Rations &amp; Supply Pool:</strong> Adjust individual rations with <code>-</code> / <code>+</code>, deal 1 ration from the shared Party Supply Pool to every member with <strong>Deal 1 Each</strong>, or deduct a full day's consumption with <strong>Consume Day's Rations (-1)</strong>.</li>
+          <li><strong>Calendar &amp; Copy Prior Day:</strong> Use <code>&lt;</code> and <code>&gt;</code> or the date picker in the top-left corner to switch days, and click <strong>Copy Prior Day</strong> to duplicate the previous day's watch schedule.</li>
+          <li><strong>Saving &amp; Backups:</strong> Changes automatically save to browser <code>localStorage</code>. If hosted with PHP and an edit token (<strong>🔑 Edit Token</strong>), changes also sync to <code>data/campaign.json</code> on the server. Use <strong>Export JSON</strong> / <strong>Import JSON</strong> anytime for offline backups.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=1"></script>
+</body>
+</html>
